@@ -1,5 +1,5 @@
 """
-The Case of the Silent Sliders: Spotify retention insights (Streamlit app)
+Spotify Engagement & Retention: retention insights (Streamlit app)
 
 Run:   pip install streamlit plotly pandas numpy scipy statsmodels scikit-learn
        streamlit run app.py
@@ -24,7 +24,7 @@ from sklearn.preprocessing import StandardScaler
 from statsmodels.stats.power import NormalIndPower
 from statsmodels.stats.proportion import proportion_effectsize
 
-st.set_page_config(page_title="Silent Sliders", page_icon="🎧", layout="wide")
+st.set_page_config(page_title="Spotify Engagement & Retention", page_icon="🎧", layout="wide")
 
 # ----------------------------------------------------------------------------- palette
 BG, CARD, GRID = "#182013", "#202F2C", "#2E4540"
@@ -47,12 +47,13 @@ section[data-testid="stSidebar"] * {{ color: {PALE}; }}
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{ color: {PALE}; }}
 h1, h2, h3, h4 {{ color: {PALE}; font-weight: 800; }}
 div[data-testid="stVerticalBlockBorderWrapper"] {{ background: {CARD}; border: 1px solid {GRID}; border-radius: 12px; }}
-.app-title {{ font-weight: 800; font-size: 3rem; letter-spacing: -1px; color: {PALE}; line-height: 1.05; }}
+.app-title {{ font-weight: 800; font-size: 2.5rem; letter-spacing: -1px; color: {PALE}; line-height: 1.05; }}
 .app-sub {{ color: {MUTED}; font-size: .95rem; margin-top: 4px; }}
 .chip {{ display: inline-block; background: #2A3D39; color: {PALE}; padding: 6px 14px; border-radius: 6px;
         font-size: .78rem; margin: 0 0 6px 8px; }}
 .kpi {{ background: {CARD}; border: 1px solid {GRID}; border-radius: 10px; padding: 14px 10px; text-align: center; height: 100%; }}
-.kpi-v {{ font-size: 2rem; font-weight: 800; line-height: 1.1; }}
+.kpi-v {{ font-size: 2rem; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }}
+.kpi-v.long {{ font-size: 1.15rem; line-height: 1.25; }}
 .kpi-l {{ font-size: .82rem; font-weight: 700; color: {PALE}; margin-top: 4px; }}
 .kpi-s {{ font-size: .72rem; color: {MUTED}; margin-top: 2px; }}
 .card-title {{ font-weight: 700; font-size: 1rem; color: {PALE}; margin-bottom: 2px; }}
@@ -101,18 +102,20 @@ def show(fig):
 
 def style(fig, height=330, legend=True):
     fig.update_layout(
-        height=height, margin=dict(l=8, r=8, t=8, b=8), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        height=height, margin=dict(l=8, r=16, t=34 if legend else 28, b=8), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color=PALE, family="Montserrat, Segoe UI, Arial, sans-serif", size=12), showlegend=legend,
-        legend=dict(orientation="h", y=1.14, x=0, bgcolor="rgba(0,0,0,0)"), bargap=0.25)
-    fig.update_xaxes(gridcolor=GRID, zerolinecolor=GRID, linecolor=GRID, tickfont=dict(color=MUTED))
-    fig.update_yaxes(gridcolor=GRID, zerolinecolor=GRID, linecolor=GRID, tickfont=dict(color=MUTED))
+        legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, bgcolor="rgba(0,0,0,0)"), bargap=0.25)
+    fig.update_traces(cliponaxis=False, selector=dict(type="bar"))
+    fig.update_xaxes(gridcolor=GRID, zerolinecolor=GRID, linecolor=GRID, tickfont=dict(color=MUTED), automargin=True)
+    fig.update_yaxes(gridcolor=GRID, zerolinecolor=GRID, linecolor=GRID, tickfont=dict(color=MUTED), automargin=True)
     return fig
 
 
 def kpi_row(items):
     cols = st.columns(len(items))
     for col, (value, label, sub, color) in zip(cols, items):
-        col.markdown(f'<div class="kpi"><div class="kpi-v" style="color:{color}">{value}</div>'
+        cls = "kpi-v long" if len(str(value)) > 11 else "kpi-v"
+        col.markdown(f'<div class="kpi"><div class="{cls}" style="color:{color}">{value}</div>'
                      f'<div class="kpi-l">{label}</div><div class="kpi-s">{sub}</div></div>', unsafe_allow_html=True)
 
 
@@ -295,7 +298,7 @@ raw, df, audit = load()
 N, CH, OVERALL = len(df), int(df["churned"].sum()), df["churned"].mean()
 
 # ----------------------------------------------------------------------------- sidebar
-st.sidebar.markdown(f'<div style="font-weight:800;font-size:1.3rem;color:{PALE}">🎧 Silent Sliders</div>'
+st.sidebar.markdown(f'<div style="font-weight:800;font-size:1.1rem;line-height:1.25;color:{PALE}">🎧 Spotify Engagement &amp; Retention</div>'
                     f'<div style="color:{MUTED};font-size:.8rem;margin-bottom:10px">Spotify 30-day retention</div>', unsafe_allow_html=True)
 PAGES = ["Overview", "Data Quality", "EDA", "Root Cause", "Segments", "Action Plan"]
 page = st.sidebar.radio("Navigate", PAGES, label_visibility="collapsed")
@@ -308,7 +311,7 @@ fdf = df[df["subscription_type"].isin(f_plan) & df["city_tier"].isin(f_tier) & d
 st.sidebar.caption("Filters apply to the Overview and EDA pages. All other pages use every user.")
 
 # ----------------------------------------------------------------------------- header
-st.markdown(f'<div class="app-title">SILENT SLIDERS</div>'
+st.markdown(f'<div class="app-title">SPOTIFY ENGAGEMENT &amp; RETENTION</div>'
             f'<div class="app-sub">Why do Spotify users go quiet, and who is at risk?</div>', unsafe_allow_html=True)
 st.markdown(f'<div style="margin:10px 0 14px 0"><span class="chip" style="margin-left:0">{page}</span>'
             f'<span class="chip">{N:,} users</span><span class="chip">30-day churn {pct(OVERALL)}</span>'
@@ -368,8 +371,8 @@ def page_overview(d):
                     text=[f"{v:.1f}%" for v in s2["user_share"]], textposition="outside")
         fig.add_bar(y=s2["segment"], x=s2["churner_share"], orientation="h", name="% of churners", marker_color=YELLOW,
                     text=[f"{v:.1f}%" for v in s2["churner_share"]], textposition="outside")
-        fig.update_xaxes(range=[0, max(s2["user_share"].max(), s2["churner_share"].max()) * 1.2])
-        show(style(fig, 330))
+        fig.update_xaxes(range=[0, max(s2["user_share"].max(), s2["churner_share"].max()) * 1.3])
+        show(style(fig, 360))
     with c5, st.container(border=True):
         title("Key insights")
         insight(f"<b>{top['segment']}</b> is {pct(top['user_share'] / 100)} of users in view but {pct(top['churner_share'] / 100)} of churners.")
@@ -455,7 +458,8 @@ def page_eda(d):
                 title(NICE[col])
                 fig = go.Figure(go.Histogram(x=d[col].clip(upper=d[col].quantile(0.995)), nbinsx=40, marker_color=TEAL))
                 fig.add_vline(x=d[col].median(), line_dash="dash", line_color=YELLOW,
-                              annotation_text=f"median {d[col].median():.1f}", annotation_font_color=YELLOW)
+                              annotation_text=f"median {d[col].median():.1f}", annotation_font_color=YELLOW,
+                              annotation_position="top right")
                 show(style(fig, 260, legend=False))
         with cols[2], st.container(border=True):
             title("Retained vs churned")
@@ -504,8 +508,12 @@ def page_eda(d):
         with st.container(border=True):
             title("Spearman correlation map")
             fig = go.Figure(go.Heatmap(z=corr.values, x=labels, y=labels, zmin=-1, zmax=1,
-                                       colorscale=[[0, TEAL], [0.5, CARD], [1, YELLOW]],
-                                       text=np.round(corr.values, 2), texttemplate="%{text}", textfont=dict(color=PALE)))
+                                       colorscale=[[0, TEAL], [0.5, CARD], [1, YELLOW]]))
+            for i in range(len(labels)):
+                for j in range(len(labels)):
+                    v = corr.values[i, j]
+                    fig.add_annotation(x=labels[j], y=labels[i], text=f"{v:.2f}", showarrow=False,
+                                       font=dict(size=12, color=BG if abs(v) > 0.55 else PALE))
             fig.update_yaxes(autorange="reversed")
             show(style(fig, 460, legend=False))
         cc = corr["churned"].drop("churned").sort_values(key=abs, ascending=False)
@@ -541,11 +549,14 @@ def page_root():
         with c1, st.container(border=True):
             title("Churn rate by city (whiskers = 95% margin of error)")
             fig = go.Figure(go.Bar(y=city.index, x=city["rate"] * 100, orientation="h", marker_color=SLATE,
-                                   error_x=dict(type="data", array=city["moe"] * 100, color=PALE),
-                                   text=[f"{v * 100:.1f}%" for v in city["rate"]], textposition="outside"))
-            fig.add_vline(x=OVERALL * 100, line_dash="dash", line_color=YELLOW, annotation_text="overall", annotation_font_color=YELLOW)
-            fig.update_xaxes(range=[0, 40])
-            show(style(fig, 520, legend=False))
+                                   error_x=dict(type="data", array=city["moe"] * 100, color=PALE, thickness=1.5, width=3),
+                                   text=[f"{v * 100:.1f}%" for v in city["rate"]], textposition="inside", insidetextanchor="start",
+                                   textfont=dict(color=PALE, size=12)))
+            fig.add_vline(x=OVERALL * 100, line_dash="dash", line_color=YELLOW, annotation_text=f"overall {OVERALL * 100:.1f}%",
+                          annotation_position="top", annotation_font_color=YELLOW)
+            fig.update_xaxes(range=[0, 40], title="churn rate (%)")
+            fig.update_yaxes(dtick=1)
+            show(style(fig, 560, legend=False))
         with c2, st.container(border=True):
             title("Chi-square tests")
             table([{"c": r["col"], "g": r["g"], "p": f"{r['p']:.3f}", "v": f"{r['v']:.3f}"} for r in rows],
@@ -830,13 +841,17 @@ def page_action():
         title("Precision vs recall")
         fig = go.Figure()
         for i, r in enumerate(rows, start=1):
-            fig.add_trace(go.Scatter(x=[r["rec"] * 100], y=[r["prec"] * 100], mode="markers+text", text=[str(i)], textfont=dict(color=BG, size=13),
-                                     marker=dict(size=r["share"] * 140 + 28, color=YELLOW if r is focus else TEAL), name=f"{i}. {r['name']}",
+            fig.add_trace(go.Scatter(x=[r["rec"] * 100], y=[r["prec"] * 100], mode="markers+text", text=[str(i)], textposition="middle center",
+                                     textfont=dict(color=BG, size=13),
+                                     marker=dict(size=r["share"] * 60 + 22, color=YELLOW if r is focus else TEAL, opacity=0.9,
+                                                 line=dict(color=BG, width=1.5)), name=f"{i}. {r['name']}",
                                      hovertemplate=f"{r['name']}<br>recall %{{x:.0f}}%, precision %{{y:.0f}}%<extra></extra>"))
-        fig.add_hline(y=OVERALL * 100, line_dash="dash", line_color=MUTED, annotation_text="random flagging", annotation_font_color=MUTED)
-        fig.update_xaxes(range=[0, 100], title="recall (% of churners caught)")
+        fig.add_hline(y=OVERALL * 100, line_dash="dash", line_color=MUTED, annotation_text="random flagging",
+                      annotation_position="top left", annotation_font_color=MUTED)
+        fig.update_xaxes(range=[-5, 100], title="recall (% of churners caught)")
         fig.update_yaxes(range=[0, 105], title="precision (%)")
         show(style(fig, 360, legend=False))
+        st.caption("Numbers match the rows in the table. Bubble size = share of users flagged. Yellow = focused rule.")
     insight(f"The broad rule catches <b>{pct(broad['rec'], 0)}</b> of churners at <b>{pct(broad['prec'], 0)}</b> precision. The focused rule is sharper "
             f"(<b>{pct(focus['prec'], 0)}</b> precision) but catches only <b>{pct(focus['rec'], 0)}</b>. Start focused, then widen once the A/B test proves the nudge works.")
 
