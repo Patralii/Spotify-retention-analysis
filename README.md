@@ -1,6 +1,8 @@
 # The Case of the Silent Sliders
 **Spotify user retention: EDA, root cause analysis and a Streamlit app**
 
+App Link- https://patralii-spotify-retention-analysis-app-wqkegc.streamlit.app/
+
 ## 1. Executive Summary
 
 26.8% of users (5,359 of 20,001) were not retained after 30 days. The usual suspects, city and plan, do not explain it on their own. The warning signs are quieter: users stop short of building anything (no playlist adds) and skip a lot.
